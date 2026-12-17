@@ -1,0 +1,719 @@
+/* ========================================
+   MENTOR DASHBOARD - PROFESSIONAL UI
+======================================== */
+
+.mentor-dashboard {
+  width: 100%;
+  min-height: calc(100vh - 70px);
+  box-sizing: border-box;
+  padding: 32px clamp(20px, 4vw, 64px);
+  background: #f5f7fc;
+  color: #172033;
+}
+
+.mentor-dashboard * {
+  box-sizing: border-box;
+}
+
+/* ========================================
+   COMMON SECTION HEADING
+======================================== */
+
+.mentor-eyebrow {
+  display: inline-block;
+  margin-bottom: 9px;
+  color: #6558d3;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+/* ========================================
+   HERO
+======================================== */
+
+.mentor-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  min-height: 205px;
+  margin-bottom: 25px;
+  padding: 32px 38px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  background: linear-gradient(115deg, #3730a3, #5548d9 65%, #7774ee);
+  color: #fff;
+  box-shadow: 0 9px 25px rgba(67, 56, 202, 0.13);
+}
+
+.mentor-hero-content {
+  max-width: 620px;
+  min-width: 0;
+}
+
+.mentor-hero .mentor-eyebrow {
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 10px;
+}
+
+.mentor-hero h1 {
+  margin: 5px 0 10px;
+  color: #fff;
+  font-size: clamp(25px, 2.5vw, 34px);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.mentor-hero p {
+  max-width: 520px;
+  margin: 0;
+  color: #e0e7ff;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.mentor-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: #4338ca;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mentor-primary-btn:hover {
+  transform: translateY(-2px);
+  background: #f0efff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+.mentor-hero-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-shrink: 0;
+  max-width: 390px;
+}
+
+.mentor-art-icon {
+  font-size: 65px;
+  line-height: 1;
+}
+
+.mentor-art-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mentor-art-caption strong {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.mentor-art-caption span {
+  color: #e0e7ff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ========================================
+   STATS
+======================================== */
+
+.mentor-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 38px;
+}
+
+.mentor-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid #e8ebf3;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(25, 35, 60, 0.035);
+  transition: 0.2s ease;
+}
+
+.mentor-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(25, 35, 60, 0.07);
+}
+
+.mentor-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.mentor-stat-icon.purple {
+  background: #eeedff;
+}
+
+.mentor-stat-icon.orange {
+  background: #fff3e5;
+}
+
+.mentor-stat-icon.green {
+  background: #e8f8ef;
+}
+
+.mentor-stat-card span {
+  display: block;
+  margin-bottom: 5px;
+  color: #69758a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mentor-stat-card h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 27px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.mentor-stat-card p {
+  margin: 4px 0 0;
+  color: #929bad;
+  font-size: 11px;
+}
+
+/* ========================================
+   CONTENT COLUMNS
+======================================== */
+
+.mentor-dashboard-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 24px;
+}
+
+.mentor-content-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-bottom: 25px;
+}
+
+.mentor-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 95px;
+  margin-bottom: 19px;
+}
+
+.mentor-section-heading h2 {
+  margin: 0;
+  color: #1b263b;
+  font-size: 22px;
+  font-weight: 750;
+}
+
+.mentor-section-heading p {
+  margin: 6px 0 0;
+  color: #7b879a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ========================================
+   STUDENT REQUEST CARDS
+======================================== */
+
+.mentor-request-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  flex: 1;
+  gap: 18px;
+}
+
+.mentor-request-card {
+  height: 100%;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e7eaf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 13px rgba(25, 35, 60, 0.035);
+  transition: 0.2s ease;
+}
+
+.mentor-request-card:hover {
+  transform: translateY(-3px);
+  border-color: #d8d5ff;
+  box-shadow: 0 9px 22px rgba(25, 35, 60, 0.07);
+}
+
+.mentor-request-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.mentor-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  background: #eeedff;
+  color: #5145c5;
+  font-size: 20px;
+}
+
+.mentor-pending-badge {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #fff3e5;
+  color: #b66a13;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mentor-request-card h3 {
+  margin: 0 0 6px;
+  color: #202b40;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.mentor-student-email {
+  margin: 0;
+  color: #8791a3;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.mentor-request-date {
+  margin-top: 16px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f5f6fb;
+  color: #657087;
+  font-size: 12px;
+}
+
+/* ========================================
+   REQUEST ACTION BUTTONS
+======================================== */
+
+.mentor-request-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.mentor-accept-btn,
+.mentor-reject-btn {
+  flex: 1;
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mentor-accept-btn {
+  border: 1px solid #16834a;
+  background: linear-gradient(135deg, #16834a, #20a45e);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(22, 131, 74, 0.13);
+}
+
+.mentor-accept-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #126c3d;
+}
+
+.mentor-reject-btn {
+  border: 1px solid #f1caca;
+  background: #fff3f3;
+  color: #bd3636;
+}
+
+.mentor-reject-btn:hover:not(:disabled) {
+  border-color: #e9aaaa;
+  background: #ffe8e8;
+}
+
+.mentor-accept-btn:disabled,
+.mentor-reject-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   ACTIVE MENTORSHIP CARD
+======================================== */
+
+.mentor-active-card {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: 23px;
+  border: 1px solid #e7eaf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 13px rgba(25, 35, 60, 0.035);
+}
+
+.mentor-active-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.mentor-active-student {
+  flex: 1;
+  min-width: 0;
+}
+
+.mentor-active-header h3 {
+  margin: 0 0 5px;
+  color: #202b40;
+  font-size: 16px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.mentor-active-header p {
+  margin: 0;
+  color: #8791a3;
+  font-size: 12px;
+}
+
+.mentor-accepted-badge {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e9f8ef;
+  color: #16834a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+/* ========================================
+   SESSION MANAGEMENT
+======================================== */
+
+.mentor-session-management {
+  padding: 15px;
+  border: 1px solid #e8ebf3;
+  border-radius: 11px;
+  background: #f8f9fd;
+}
+
+.mentor-session-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mentor-session-heading h4 {
+  margin: 0;
+  color: #27334a;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.mentor-session-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #fff3e5;
+  color: #a96717;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.mentor-session-status.active {
+  background: #e8f8ef;
+  color: #16834a;
+}
+
+.mentor-session-management > p {
+  margin: 7px 0;
+  color: #7b879a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.mentor-session-btn {
+  width: 100%;
+  min-height: 41px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mentor-session-btn.start {
+  border: 1px solid #5145cd;
+  background: linear-gradient(135deg, #5145cd, #6d5ce8);
+  color: #fff;
+}
+
+.mentor-session-btn.start:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #4338b8, #5b4bd5);
+}
+
+.mentor-session-btn.end {
+  border: 1px solid #e7bcbc;
+  background: #fff0f0;
+  color: #bd3636;
+}
+
+.mentor-session-btn.end:hover:not(:disabled) {
+  background: #ffe3e3;
+}
+
+.mentor-session-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   WORKSPACE SUMMARY
+======================================== */
+
+.mentor-workspace-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.mentor-workspace-summary h4 {
+  margin: 0 0 5px;
+  color: #27334a;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.mentor-workspace-summary p {
+  margin: 0;
+  color: #8791a3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.mentor-workspace-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 1px solid #5145cd;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #5145cd, #6d5ce8);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(81, 69, 205, 0.16);
+  transition: all 0.25s ease;
+}
+
+.mentor-workspace-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #4338b8, #5b4bd5);
+  box-shadow: 0 7px 16px rgba(81, 69, 205, 0.25);
+}
+
+.mentor-workspace-btn:active {
+  transform: translateY(0);
+}
+
+/* ========================================
+   EMPTY / LOADING / MESSAGES
+======================================== */
+
+.mentor-empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 230px;
+  padding: 42px 20px;
+  border: 1px dashed #cbd1e5;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.mentor-empty-state > span {
+  font-size: 35px;
+}
+
+.mentor-empty-state h3 {
+  margin: 12px 0 7px;
+  color: #27334a;
+  font-size: 17px;
+}
+
+.mentor-empty-state p {
+  color: #7b879a;
+  font-size: 13px;
+}
+
+.mentor-error,
+.mentor-success-message {
+  margin-bottom: 16px;
+  padding: 12px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.mentor-error {
+  border: 1px solid #ffd4d4;
+  background: #fff3f3;
+  color: #bd3636;
+}
+
+.mentor-success-message {
+  border: 1px solid #c8eed8;
+  background: #effaf3;
+  color: #16834a;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 950px) {
+  .mentor-hero-art {
+    max-width: 280px;
+  }
+
+  .mentor-art-icon {
+    font-size: 48px;
+  }
+
+  .mentor-art-caption strong {
+    font-size: 15px;
+    white-space: normal;
+  }
+
+  .mentor-stats {
+    gap: 12px;
+  }
+
+  .mentor-stat-card {
+    padding: 16px;
+    gap: 11px;
+  }
+}
+
+@media (max-width: 850px) {
+  .mentor-dashboard-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .mentor-section-heading {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .mentor-dashboard {
+    padding: 22px 16px;
+  }
+
+  .mentor-hero {
+    min-height: auto;
+    padding: 25px 22px;
+  }
+
+  .mentor-hero-art {
+    display: none;
+  }
+
+  .mentor-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .mentor-section-heading h2 {
+    font-size: 19px;
+  }
+
+  .mentor-active-card,
+  .mentor-request-card {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 420px) {
+  .mentor-dashboard {
+    padding: 17px 12px;
+  }
+
+  .mentor-hero {
+    padding: 22px 17px;
+  }
+
+  .mentor-hero h1 {
+    font-size: 23px;
+  }
+
+  .mentor-active-header {
+    flex-wrap: wrap;
+  }
+
+  .mentor-accepted-badge {
+    margin-left: auto;
+  }
+
+  .mentor-request-actions {
+    flex-direction: column;
+  }
+}

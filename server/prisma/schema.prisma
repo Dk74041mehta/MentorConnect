@@ -1,0 +1,99 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  MENTOR
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum SessionStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+}
+
+model User {
+  id              String              @id @default(uuid()) @db.Uuid
+  name            String
+  email           String              @unique
+  passwordHash    String
+  role            UserRole            @default(STUDENT)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  studentRequests MentorshipRequest[] @relation("StudentRequests")
+  mentorRequests  MentorshipRequest[] @relation("MentorRequests")
+  sentMessages    Message[]           @relation("SentMessages")
+}
+
+model MentorshipRequest {
+  id           String        @id @default(uuid()) @db.Uuid
+  studentId    String        @db.Uuid
+  mentorId     String        @db.Uuid
+  status       RequestStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  student      User          @relation("StudentRequests", fields: [studentId], references: [id], onDelete: Cascade)
+  mentor       User          @relation("MentorRequests", fields: [mentorId], references: [id], onDelete: Cascade)
+  messages     Message[]
+  codeDocument CodeDocument?
+  sessions     MentorshipSession[]
+
+  @@index([studentId])
+  @@index([mentorId])
+  @@index([status])
+}
+
+model Message {
+  id                  String            @id @default(uuid()) @db.Uuid
+  mentorshipRequestId String            @db.Uuid
+  senderId            String            @db.Uuid
+  text                String
+  createdAt           DateTime          @default(now())
+
+  mentorshipRequest   MentorshipRequest @relation(fields: [mentorshipRequestId], references: [id], onDelete: Cascade)
+  sender              User              @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([mentorshipRequestId, createdAt])
+  @@index([senderId])
+}
+
+model CodeDocument {
+  id                  String            @id @default(uuid()) @db.Uuid
+  mentorshipRequestId String            @unique @db.Uuid
+  code                String            @default("") @db.Text
+  language            String            @default("javascript")
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  mentorshipRequest   MentorshipRequest @relation(fields: [mentorshipRequestId], references: [id], onDelete: Cascade)
+}
+
+model MentorshipSession {
+  id                  String        @id @default(uuid()) @db.Uuid
+  mentorshipRequestId String        @db.Uuid
+  status              SessionStatus @default(SCHEDULED)
+  startedAt           DateTime?
+  endedAt             DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  mentorshipRequest   MentorshipRequest @relation(fields: [mentorshipRequestId], references: [id], onDelete: Cascade)
+
+  @@index([mentorshipRequestId])
+  @@index([status])
+}

@@ -1,0 +1,435 @@
+
+/* =====================================
+   MENTORCONNECT WORKSPACE
+===================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+.workspace-page {
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  height: calc(100dvh - 80px);
+  padding: 4px;
+  margin: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.workspace-main-container {
+  display: grid;
+  grid-template-columns: 70% 30%;
+  gap: 4px;
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  align-items: stretch;
+}
+
+/* Common sections */
+
+.workspace-editor-section,
+.workspace-video-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 550px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+/* Only two headings */
+
+.workspace-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  margin: 0 0 4px;
+  padding: 2px 3px;
+}
+
+.workspace-section-heading h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.workspace-section-heading span {
+  display: none;
+}
+
+/* Content */
+
+.workspace-editor-content,
+.workspace-video-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* =====================================
+   CODE EDITOR - LEFT 70%
+===================================== */
+
+.workspace-editor-content .editor-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  margin: 0;
+  padding: 3px;
+  overflow: hidden;
+}
+
+.workspace-editor-content .editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 4px;
+}
+
+.workspace-editor-content .editor-header select {
+  padding: 5px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.workspace-editor-content .run-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 5px;
+  background: #2563eb;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-editor-content .run-btn:hover {
+  background: #1d4ed8;
+}
+
+.workspace-editor-content .code-sync-status {
+  flex-shrink: 0;
+  margin: 2px 4px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.workspace-editor-content .editor-body {
+  flex: 1;
+  min-height: 300px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.workspace-editor-content .output-panel {
+  flex-shrink: 0;
+  height: 115px;
+  margin-top: 4px;
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: 5px;
+  background: #111827;
+  color: #e2e8f0;
+}
+
+.workspace-editor-content .output-panel h3 {
+  margin: 0 0 5px;
+  font-size: 12px;
+}
+
+.workspace-editor-content .output-panel pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+
+.workspace-editor-content .execution-error {
+  color: #fca5a5 !important;
+}
+
+/* =====================================
+   LIVE MENTORSHIP - RIGHT 30%
+===================================== */
+
+.workspace-video-content .video-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  margin: 0;
+  padding: 3px;
+  overflow: visible;
+}
+
+/* Hide duplicate heading */
+
+.workspace-video-content .video-panel > h2,
+.workspace-video-content .video-panel > h3 {
+  display: none;
+}
+
+/* Two camera boxes */
+
+.workspace-video-content .video-participants {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Individual camera */
+
+.workspace-video-content .video-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 180px;
+  width: 100%;
+  margin: 0;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.workspace-video-content .video-screen {
+  flex: 1;
+  min-height: 130px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #111827;
+}
+
+.workspace-video-content video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.workspace-video-content .video-card h3,
+.workspace-video-content .video-card p {
+  margin: 3px 0;
+  font-size: 11px;
+}
+
+/* Camera disabled */
+
+.workspace-video-content .video-camera-off {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #1e293b;
+  color: white;
+}
+
+/* Errors */
+
+.workspace-video-content .video-error {
+  margin: 3px 0;
+  padding: 4px;
+  font-size: 11px;
+}
+
+/* =====================================
+   BOTTOM CONTROL BAR
+===================================== */
+
+.workspace-video-content .video-controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 7px;
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 7px 4px;
+  border-radius: 6px;
+  background: #111827;
+  z-index: 5;
+}
+
+.workspace-video-content .video-controls button {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 5px;
+  margin: 0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: #334155;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-video-content .video-controls button:hover {
+  background: #475569;
+}
+
+.workspace-video-content .video-controls .video-leave-btn {
+  border-color: #dc2626;
+  background: #dc2626;
+}
+
+.workspace-video-content .video-controls .video-leave-btn:hover {
+  background: #b91c1c;
+}
+
+/* =====================================
+   CHAT
+===================================== */
+
+.workspace-chat-toggle {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 25px;
+  background: #2563eb;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-chat-popup {
+  position: fixed;
+  right: 12px;
+  bottom: 60px;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  height: 420px;
+  max-height: calc(100dvh - 100px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.workspace-chat-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 9px 11px;
+  background: #1e293b;
+  color: white;
+}
+
+.workspace-chat-popup-header h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.workspace-chat-popup-header span {
+  font-size: 10px;
+}
+
+.workspace-chat-popup-header button {
+  border: none;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+.workspace-chat-popup-body {
+  flex: 1;
+  min-height: 0;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 850px) {
+  .workspace-page {
+    height: auto;
+    min-height: calc(100dvh - 80px);
+    overflow-y: auto;
+  }
+
+  .workspace-main-container {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-editor-section {
+    min-height: 550px;
+  }
+
+  .workspace-video-section {
+    min-height: 550px;
+  }
+
+  .workspace-video-content .video-panel {
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-page {
+    padding: 3px;
+  }
+
+  .workspace-editor-section,
+  .workspace-video-section {
+    padding: 3px;
+  }
+
+  .workspace-video-content .video-controls {
+    gap: 4px;
+  }
+
+  .workspace-video-content .video-controls button {
+    padding: 8px 3px;
+    font-size: 10px;
+  }
+}
