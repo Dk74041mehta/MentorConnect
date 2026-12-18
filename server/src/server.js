@@ -1,3 +1,4 @@
+
 import sessionRoutes from "./routes/sessionRoutes.js";
 import jwt from "jsonwebtoken";
 import mentorshipRoutes from "./routes/mentorshipRoutes.js";
@@ -17,11 +18,28 @@ dotenv.config();
 const app = express();
 const httpServer = createServer(app);
 
-const io = new Server(httpServer, {
-  cors: {
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST"],
+// Allowed frontend origins
+const allowedOrigins = [
+  "http://localhost:5173",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean),
+];
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
   },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+};
+
+const io = new Server(httpServer, {
+  cors: corsOptions,
 });
 
 const DEFAULT_CODE =
@@ -35,7 +53,7 @@ const supportedLanguages = [
   "c",
 ];
 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // API Routes

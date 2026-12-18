@@ -1,7 +1,11 @@
-
 import { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import Editor from "@monaco-editor/react";
+
+// Backend URL: Production or Local
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 function CodeEditor({ requestId }) {
   const [language, setLanguage] = useState("javascript");
@@ -24,27 +28,22 @@ function CodeEditor({ requestId }) {
     { label: "C", value: "c" },
   ];
 
-  // COLLABORATIVE CODE SOCKET CONNECTION
+  // Collaborative code socket connection
   useEffect(() => {
     if (!requestId) return;
 
     const token = localStorage.getItem("token");
-
     if (!token) return;
 
-    const socket = io("http://localhost:5000", {
+    const socket = io(API_URL, {
       autoConnect: false,
-      auth: {
-        token,
-      },
+      auth: { token },
     });
 
     socketRef.current = socket;
 
     const handleConnect = () => {
-      socket.emit("code:join", {
-        requestId,
-      });
+      socket.emit("code:join", { requestId });
     };
 
     const handleJoined = (data) => {
@@ -107,7 +106,7 @@ function CodeEditor({ requestId }) {
     };
   }, [requestId]);
 
-  // SEND CODE CHANGES
+  // Send code changes
   function handleCodeChange(value) {
     const updatedCode = value || "";
 
@@ -121,7 +120,7 @@ function CodeEditor({ requestId }) {
     }
   }
 
-  // SYNCHRONIZE SELECTED LANGUAGE
+  // Synchronize selected language
   function handleLanguageChange(value) {
     setLanguage(value);
 
@@ -134,7 +133,7 @@ function CodeEditor({ requestId }) {
     }
   }
 
-  // RUN CODE USING JUDGE0
+  // Run code using backend execution API
   async function handleRun() {
     const token = localStorage.getItem("token");
 
@@ -148,27 +147,22 @@ function CodeEditor({ requestId }) {
     setExecutionError("");
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/code/run",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            code,
-            language,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/code/run`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          code,
+          language,
+        }),
+      });
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Code execution failed."
-        );
+        throw new Error(data.message || "Code execution failed.");
       }
 
       setOutput(
@@ -192,8 +186,6 @@ function CodeEditor({ requestId }) {
   return (
     <section className="editor-panel">
       <div className="editor-header">
-
-        {/* PROFESSIONAL LANGUAGE SELECTOR */}
         <select
           className="code-language-select"
           value={language}
