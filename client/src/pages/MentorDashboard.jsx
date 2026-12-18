@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -5,6 +6,10 @@ import Navbar from "../components/Navbar";
 import BackendStatus from "../components/BackendStatus";
 
 import "./MentorDashboard.css";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 function MentorDashboard() {
   const navigate = useNavigate();
@@ -26,14 +31,11 @@ function MentorDashboard() {
       try {
         const token = localStorage.getItem("token");
 
-        const response = await fetch(
-          "http://localhost:5000/api/mentorship",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        const response = await fetch(`${API_URL}/api/mentorship`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         const data = await response.json();
 
@@ -55,7 +57,7 @@ function MentorDashboard() {
           accepted.map(async (request) => {
             try {
               const sessionResponse = await fetch(
-                `http://localhost:5000/api/sessions/${request.id}`,
+                `${API_URL}/api/sessions/${request.id}`,
                 {
                   headers: {
                     Authorization: `Bearer ${token}`,
@@ -108,7 +110,7 @@ function MentorDashboard() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        `http://localhost:5000/api/mentorship/${requestId}`,
+        `${API_URL}/api/mentorship/${requestId}`,
         {
           method: "PATCH",
           headers: {
@@ -153,17 +155,14 @@ function MentorDashboard() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        `http://localhost:5000/api/sessions/${action}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ requestId }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/sessions/${action}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ requestId }),
+      });
 
       const data = await response.json();
 
@@ -231,7 +230,6 @@ function MentorDashboard() {
       <BackendStatus />
 
       <main className="mentor-dashboard">
-        {/* HERO SECTION */}
         <section className="mentor-hero">
           <div className="mentor-hero-content">
             <span className="mentor-eyebrow">MENTOR DASHBOARD</span>
@@ -267,7 +265,6 @@ function MentorDashboard() {
           </div>
         </section>
 
-        {/* DASHBOARD STATISTICS */}
         <section className="mentor-stats">
           <div className="mentor-stat-card">
             <div className="mentor-stat-icon purple">👨‍🎓</div>
@@ -297,13 +294,10 @@ function MentorDashboard() {
           </div>
         </section>
 
-        {/* MESSAGES */}
         {error && <div className="mentor-error">{error}</div>}
         {message && <div className="mentor-success-message">{message}</div>}
 
-        {/* TWO COLUMN DASHBOARD */}
         <div className="mentor-dashboard-columns">
-          {/* STUDENT REQUESTS */}
           <section className="mentor-content-section" id="mentor-requests">
             <div className="mentor-section-heading">
               <div>
@@ -346,9 +340,7 @@ function MentorDashboard() {
                     <div className="mentor-request-actions">
                       <button
                         className="mentor-accept-btn"
-                        onClick={() =>
-                          handleRequest(request.id, "ACCEPTED")
-                        }
+                        onClick={() => handleRequest(request.id, "ACCEPTED")}
                         disabled={updatingId === request.id}
                       >
                         {updatingId === request.id ? "Please wait..." : "Accept"}
@@ -356,9 +348,7 @@ function MentorDashboard() {
 
                       <button
                         className="mentor-reject-btn"
-                        onClick={() =>
-                          handleRequest(request.id, "REJECTED")
-                        }
+                        onClick={() => handleRequest(request.id, "REJECTED")}
                         disabled={updatingId === request.id}
                       >
                         Reject
@@ -370,7 +360,6 @@ function MentorDashboard() {
             )}
           </section>
 
-          {/* ACTIVE MENTORSHIPS */}
           <section className="mentor-content-section">
             <div className="mentor-section-heading">
               <div>
@@ -469,7 +458,9 @@ function MentorDashboard() {
                     <div className="mentor-workspace-summary">
                       <div>
                         <h4>Mentorship Workspace</h4>
-                        <p>Code editor, live video calling and real-time chat.</p>
+                        <p>
+                          Code editor, live video calling and real-time chat.
+                        </p>
                       </div>
 
                       <button

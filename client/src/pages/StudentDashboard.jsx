@@ -7,6 +7,10 @@ import BackendStatus from "../components/BackendStatus";
 
 import "./StudentDashboard.css";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
 function StudentDashboard() {
   const navigate = useNavigate();
 
@@ -25,15 +29,15 @@ function StudentDashboard() {
 
     async function fetchDashboardData() {
       try {
+        setError("");
+
         const headers = {
           Authorization: `Bearer ${token}`,
         };
 
         const [mentorResponse, requestResponse] = await Promise.all([
-          fetch("http://localhost:5000/api/mentors", { headers }),
-          fetch("http://localhost:5000/api/mentorship/my-requests", {
-            headers,
-          }),
+          fetch(`${API_URL}/api/mentors`, { headers }),
+          fetch(`${API_URL}/api/mentorship/my-requests`, { headers }),
         ]);
 
         const mentorData = await mentorResponse.json();
@@ -73,7 +77,7 @@ function StudentDashboard() {
       setRequestingId(mentorId);
       setRequestMessage("");
 
-      const response = await fetch("http://localhost:5000/api/mentorship", {
+      const response = await fetch(`${API_URL}/api/mentorship`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -132,7 +136,6 @@ function StudentDashboard() {
       <BackendStatus />
 
       <main className="student-dashboard">
-        {/* Welcome Section */}
         <section className="student-hero">
           <div className="student-hero-content">
             <span className="student-eyebrow">STUDENT DASHBOARD</span>
@@ -165,7 +168,6 @@ function StudentDashboard() {
           </div>
         </section>
 
-        {/* Dashboard Statistics */}
         <section className="student-stats">
           <div className="student-stat-card">
             <div className="student-stat-icon purple">🎓</div>
@@ -195,10 +197,7 @@ function StudentDashboard() {
           </div>
         </section>
 
-        {/* Discover + Your Learning Side by Side */}
         <div className="student-dashboard-columns">
-
-          {/* Discover Mentors - Left */}
           <section className="student-content-section" id="student-mentors">
             <div className="student-section-heading">
               <div>
@@ -263,7 +262,6 @@ function StudentDashboard() {
             )}
           </section>
 
-          {/* Your Learning - Right */}
           <section className="student-content-section">
             <div className="student-section-heading">
               <div>
@@ -317,7 +315,6 @@ function StudentDashboard() {
               ))
             )}
           </section>
-
         </div>
       </main>
     </div>
