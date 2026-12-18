@@ -3,6 +3,10 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth.jsx";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,7 +19,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: {
@@ -32,12 +36,10 @@ function Login() {
         return;
       }
 
-      // Save user and token
       login(data);
 
       alert("Login successful!");
 
-      // Redirect according to user role
       if (data.user.role === "STUDENT") {
         navigate("/student", { replace: true });
       } else if (data.user.role === "MENTOR") {
@@ -45,7 +47,6 @@ function Login() {
       } else {
         alert("Invalid user role");
       }
-
     } catch (error) {
       console.error("Login Error:", error);
       alert("Unable to connect to server");
@@ -86,4 +87,3 @@ function Login() {
 }
 
 export default Login;
-
