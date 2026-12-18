@@ -1,5 +1,10 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 function Register() {
   const [name, setName] = useState("");
@@ -12,7 +17,7 @@ function Register() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/register",
+        `${API_URL}/api/auth/register`,
         {
           method: "POST",
           headers: {
@@ -35,7 +40,6 @@ function Register() {
       }
 
       alert("Registration successful! Please login.");
-
     } catch (error) {
       console.error("Registration Error:", error);
       alert("Unable to connect to server");
@@ -82,13 +86,15 @@ function Register() {
         </select>
 
         <button type="submit">Create Account</button>
+
         <p className="auth-link">
-  Already have an account?{" "}
-  <a href="/login">Login</a>
-</p>
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
+        </p>
       </form>
     </div>
   );
 }
 
 export default Register;
+gg
