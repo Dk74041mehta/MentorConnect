@@ -112,23 +112,107 @@
 /* Login & Register */
 
 .auth-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 25px;
+
   background:
-    radial-gradient(circle at top left, #4338ca 0%, transparent 40%),
-    linear-gradient(135deg, #0f172a, #1e3a8a, #4f46e5);
+    radial-gradient(ellipse at 5% 5%, #4338ca 0%, transparent 32%),
+    radial-gradient(ellipse at 95% 90%, #7c3aed 0%, transparent 35%),
+    linear-gradient(135deg, #071b66, #172ca0 55%, #4f46e5);
 }
 
+/* Abstract Background Shapes */
+
+.auth-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse 45% 35% at 0% 0%,
+      rgba(99, 52, 255, 0.8),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 40% 45% at 100% 100%,
+      rgba(124, 58, 237, 0.75),
+      transparent 100%
+    ),
+    radial-gradient(
+      circle at 98% 0%,
+      transparent 0 120px,
+      rgba(79, 70, 229, 0.25) 121px 220px,
+      transparent 221px
+    ),
+    radial-gradient(
+      circle at 5% 95%,
+      rgba(59, 130, 246, 0.45) 0 120px,
+      transparent 122px
+    ),
+    linear-gradient(
+      150deg,
+      transparent 48%,
+      rgba(79, 70, 229, 0.25) 48.2% 65%,
+      transparent 65.2%
+    );
+}
+
+/* Dots and Graduation Cap Graphics */
+
+.auth-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(167, 139, 250, 0.65) 3px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle,
+      rgba(167, 139, 250, 0.65) 3px,
+      transparent 4px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 240'%3E%3Cpath d='M20 75 150 25 280 75 150 125Z' fill='%238b80ff' fill-opacity='.18'/%3E%3Cpath d='M65 95v65q85 65 170 0V95l-85 35Z' fill='%238b80ff' fill-opacity='.14'/%3E%3Cpath d='M280 75v75' stroke='%238b80ff' stroke-opacity='.2' stroke-width='7'/%3E%3Ccircle cx='280' cy='158' r='9' fill='%238b80ff' fill-opacity='.2'/%3E%3C/svg%3E");
+
+  background-repeat: repeat, repeat, no-repeat;
+  background-size:
+    22px 22px,
+    22px 22px,
+    340px 270px;
+
+  background-position:
+    25px 30px,
+    calc(100% - 25px) calc(100% - 30px),
+    10px 35%;
+}
+
+/* Login / Register Card */
+
 .auth-form {
+  position: relative;
+  z-index: 1;
+
   width: 100%;
   max-width: 420px;
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 40px 35px;
+
   background: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 20px;
