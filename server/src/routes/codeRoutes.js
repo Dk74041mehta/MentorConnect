@@ -4,8 +4,9 @@ import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-const JUDGE0_URL =
-  process.env.JUDGE0_API_URL || "https://ce.judge0.com";
+const JUDGE0_URL = (
+  process.env.JUDGE0_API_URL || "https://ce.judge0.com"
+).replace(/\/$/, "");
 
 const languageIds = {
   javascript: 63,
@@ -14,6 +15,18 @@ const languageIds = {
   cpp: 54,
   c: 50,
 };
+
+async function parseJudge0Response(response, stage) {
+  const text = await response.text();
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(
+      `Judge0 ${stage} returned non-JSON response. HTTP ${response.status}. Response: ${text.slice(0, 300)}`
+    );
+  }
+}
 
 router.post("/run", authMiddleware, async (req, res) => {
   try {
@@ -57,9 +70,8 @@ router.post("/run", authMiddleware, async (req, res) => {
       headers["X-Auth-Token"] = process.env.JUDGE0_AUTH_TOKEN;
     }
 
-    // Create submission
     const submissionResponse = await fetch(
-      `${JUDGE0_URL}/submissions?base64_encoded=false&wait=false`,
+      `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
       {
         method: "POST",
         headers,
@@ -74,7 +86,10 @@ router.post("/run", authMiddleware, async (req, res) => {
       }
     );
 
-    const submissionData = await submissionResponse.json();
+    const submissionData = await parseJudge0Response(
+      submissionResponse,
+      "submission"
+    );
 
     if (!submissionResponse.ok || !submissionData.token) {
       return res.status(502).json({
@@ -86,7 +101,6 @@ router.post("/run", authMiddleware, async (req, res) => {
 
     const token = submissionData.token;
 
-    // Poll submission result
     for (let attempt = 0; attempt < 15; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
@@ -99,7 +113,10 @@ router.post("/run", authMiddleware, async (req, res) => {
         }
       );
 
-      const result = await resultResponse.json();
+      const result = await parseJudge0Response(
+        resultResponse,
+        "result polling"
+      );
 
       if (!resultResponse.ok) {
         return res.status(502).json({
@@ -108,7 +125,6 @@ router.post("/run", authMiddleware, async (req, res) => {
         });
       }
 
-      // Status 1 = In Queue, 2 = Processing
       if (result.status?.id > 2) {
         return res.status(200).json({
           success: true,
@@ -133,7 +149,7 @@ router.post("/run", authMiddleware, async (req, res) => {
   } catch (error) {
     console.error("Code Execution Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Code execution service is currently unavailable.",
     });
