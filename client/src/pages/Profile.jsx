@@ -7,6 +7,10 @@ import Navbar from "../components/Navbar";
 
 import "./Profile.css";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
 function Profile() {
   const { user, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -26,19 +30,20 @@ function Profile() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        "http://localhost:5000/api/auth/profile",
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ name: name.trim() }),
-        }
-      );
+      if (!token) {
+        throw new Error("Please login again to update your profile.");
+      }
 
-      const data = await response.json();
+      const response = await fetch(`${API_URL}/api/auth/profile`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to update profile");
@@ -52,7 +57,11 @@ function Profile() {
       updateUser(updatedUser);
       setMessage("Your profile has been updated successfully!");
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.message === "Failed to fetch"
+          ? "Unable to connect to the server. Please try again later."
+          : err.message
+      );
     } finally {
       setLoading(false);
     }

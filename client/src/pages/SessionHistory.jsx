@@ -2,6 +2,10 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
 function SessionHistory() {
   const [requests, setRequests] = useState([]);
   const [history, setHistory] = useState([]);
@@ -26,11 +30,12 @@ function SessionHistory() {
 
         const requestsUrl =
           user.role === "STUDENT"
-            ? "http://localhost:5000/api/mentorship/my-requests"
-            : "http://localhost:5000/api/mentorship";
+            ? `${API_URL}/api/mentorship/my-requests`
+            : `${API_URL}/api/mentorship`;
 
         const requestResponse = await fetch(requestsUrl, { headers });
-        const requestData = await requestResponse.json();
+
+        const requestData = await requestResponse.json().catch(() => ({}));
 
         if (!requestResponse.ok) {
           throw new Error(
@@ -49,11 +54,11 @@ function SessionHistory() {
         const historyResults = await Promise.all(
           acceptedRequests.map(async (request) => {
             const response = await fetch(
-              `http://localhost:5000/api/sessions/${request.id}`,
+              `${API_URL}/api/sessions/${request.id}`,
               { headers }
             );
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
               throw new Error(
@@ -73,7 +78,11 @@ function SessionHistory() {
         }
       } catch (err) {
         if (!ignore) {
-          setError(err.message || "Something went wrong");
+          setError(
+            err.message === "Failed to fetch"
+              ? "Unable to connect to the server. Please try again later."
+              : err.message || "Something went wrong"
+          );
         }
       } finally {
         if (!ignore) {
