@@ -1,153 +1,134 @@
 
 import express from "express";
-import authMiddleware from "../middleware/authMiddleware.js";
+import { authMiddleware } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-const JUDGE0_URL = (
-  process.env.JUDGE0_API_URL || "https://ce.judge0.com"
-).replace(/\/$/, "");
+const ONLINECOMPILER_URL =
+  "https://api.onlinecompiler.io/api/run-code-sync/";
 
-const languageIds = {
-  javascript: 63,
-  python: 71,
-  java: 62,
-  cpp: 54,
-  c: 50,
+const languageCompilers = {
+  javascript: "nodejs-24",
+  python: "python-3.14",
+  java: "openjdk-25",
+  cpp: "g++-15",
+  c: "gcc-15",
 };
-
-async function parseJudge0Response(response, stage) {
-  const text = await response.text();
-
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error(
-      `Judge0 ${stage} returned non-JSON response. HTTP ${response.status}. Response: ${text.slice(0, 300)}`
-    );
-  }
-}
 
 router.post("/run", authMiddleware, async (req, res) => {
   try {
-    const { code, language, stdin = "" } = req.body;
+    const { code, language, stdin = "" } = req.body || {};
 
-    if (typeof code !== "string" || !code.trim()) {
+    if (!code || typeof code !== "string") {
       return res.status(400).json({
         success: false,
-        message: "Please provide code to execute.",
+        message: "Please provide valid code.",
       });
     }
 
-    if (code.length > 20000) {
+    if (Buffer.byteLength(code, "utf8") > 100 * 1024) {
       return res.status(400).json({
         success: false,
-        message: "Code is too long. Maximum 20000 characters.",
+        message: "Code size exceeds the 100 KB limit.",
       });
     }
 
-    if (typeof stdin !== "string" || stdin.length > 5000) {
+    if (typeof stdin !== "string") {
       return res.status(400).json({
         success: false,
-        message: "Invalid input. Maximum 5000 characters.",
+        message: "Input must be a string.",
       });
     }
 
-    const languageId = languageIds[language];
+    const compiler = languageCompilers[language];
 
-    if (!languageId) {
+    if (!compiler) {
       return res.status(400).json({
         success: false,
         message: "Unsupported programming language.",
       });
     }
 
-    const headers = {
-      "Content-Type": "application/json",
-    };
+    const apiKey = process.env.ONLINECOMPILER_API_KEY;
 
-    if (process.env.JUDGE0_AUTH_TOKEN) {
-      headers["X-Auth-Token"] = process.env.JUDGE0_AUTH_TOKEN;
-    }
-
-    const submissionResponse = await fetch(
-      `${JUDGE0_URL}/submissions/?base64_encoded=false&wait=false`,
-      {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          source_code: code,
-          language_id: languageId,
-          stdin,
-          cpu_time_limit: 2,
-          wall_time_limit: 5,
-        }),
-        signal: AbortSignal.timeout(15000),
-      }
-    );
-
-    const submissionData = await parseJudge0Response(
-      submissionResponse,
-      "submission"
-    );
-
-    if (!submissionResponse.ok || !submissionData.token) {
-      return res.status(502).json({
+    if (!apiKey) {
+      return res.status(503).json({
         success: false,
-        message:
-          submissionData.error || "Judge0 could not accept the submission.",
+        message: "Code execution API key is not configured.",
       });
     }
 
-    const token = submissionData.token;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 27000);
 
-    for (let attempt = 0; attempt < 15; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+    let response;
 
-      const resultResponse = await fetch(
-        `${JUDGE0_URL}/submissions/${token}?base64_encoded=false`,
-        {
-          method: "GET",
-          headers,
-          signal: AbortSignal.timeout(15000),
-        }
-      );
-
-      const result = await parseJudge0Response(
-        resultResponse,
-        "result polling"
-      );
-
-      if (!resultResponse.ok) {
-        return res.status(502).json({
-          success: false,
-          message: "Unable to fetch execution result.",
-        });
-      }
-
-      if (result.status?.id > 2) {
-        return res.status(200).json({
-          success: true,
-          output: result.stdout || "",
-          error:
-            result.stderr ||
-            result.compile_output ||
-            result.message ||
-            "",
-          status: result.status.description,
-          executionTime: result.time,
-          memory: result.memory,
-        });
-      }
+    try {
+      response = await fetch(ONLINECOMPILER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          compiler,
+          code,
+          input: stdin,
+          time_limit: 10,
+        }),
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeout);
     }
 
-    return res.status(202).json({
-      success: false,
-      pending: true,
-      message: "Execution is taking longer than expected. Please try again.",
+    const responseText = await response.text();
+
+    let result;
+
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      console.error(
+        "OnlineCompiler returned a non-JSON response:",
+        response.status,
+        responseText.slice(0, 300)
+      );
+
+      return res.status(502).json({
+        success: false,
+        message: "Code execution service returned an invalid response.",
+      });
+    }
+
+    if (!response.ok) {
+      console.error("OnlineCompiler API error:", response.status, result);
+
+      return res.status(502).json({
+        success: false,
+        message:
+          result.error || "Code execution service is currently unavailable.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      output: result.output || "",
+      error: result.error || "",
+      status: result.status || "completed",
+      exitCode: result.exit_code ?? null,
+      executionTime: result.time ?? null,
+      memory: result.memory ?? null,
     });
   } catch (error) {
     console.error("Code Execution Error:", error);
+
+    if (error.name === "AbortError") {
+      return res.status(504).json({
+        success: false,
+        message: "Code execution timed out. Please try again.",
+      });
+    }
 
     return res.status(500).json({
       success: false,
