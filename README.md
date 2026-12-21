@@ -6,7 +6,7 @@ The platform provides an interactive workspace where students and mentors can co
 
 ## 🚀 Live Demo
 
-- **Frontend:** mentor-connect-tawny-one.vercel.app 
+- **Frontend:** https://mentor-connect-tawny-one.vercel.app 
 - **Backend:** https://mentorconnect-backend-li24.onrender.com
 - **GitHub Repository:** https://github.com/Dk74041mehta/MentorConnect
 
