@@ -16,6 +16,7 @@ function VideoPanel({
   const peerConnections = useRef(new Map());
   const pendingCandidates = useRef(new Map());
   const cameraEnabledRef = useRef(false);
+  const hasLeftCallRef = useRef(false);
 
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
@@ -27,6 +28,7 @@ function VideoPanel({
 
   const [remoteCameraEnabled, setRemoteCameraEnabled] = useState(false);
   const [error, setError] = useState("");
+  const [callLeft, setCallLeft] = useState(false);
 
   const token = localStorage.getItem("token");
   const currentUser = JSON.parse(
@@ -52,7 +54,6 @@ function VideoPanel({
     async function startMedia() {
       const stream = new MediaStream();
 
-      // CAMERA
       try {
         const cameraStream =
           await navigator.mediaDevices.getUserMedia({
@@ -79,7 +80,6 @@ function VideoPanel({
         }
       }
 
-      // MICROPHONE
       try {
         const micStream =
           await navigator.mediaDevices.getUserMedia({
@@ -142,12 +142,14 @@ function VideoPanel({
 
   // WEBRTC CONNECTION
   useEffect(() => {
-    if (!requestId || !localStream || !token) return;
+    if (!requestId || !localStream || !token || callLeft) return;
 
     const connections = peerConnections.current;
     const candidateQueue = pendingCandidates.current;
 
     const sendSignal = (targetSocketId, signal) => {
+      if (hasLeftCallRef.current) return;
+
       videoSocket.emit("video:signal", {
         requestId,
         targetSocketId,
@@ -163,6 +165,8 @@ function VideoPanel({
     };
 
     const createPeerConnection = (peerId) => {
+      if (hasLeftCallRef.current) return null;
+
       if (connections.has(peerId)) {
         return connections.get(peerId);
       }
@@ -198,6 +202,8 @@ function VideoPanel({
       };
 
       peer.ontrack = (event) => {
+        if (hasLeftCallRef.current) return;
+
         if (event.streams[0]) {
           setRemoteStream(event.streams[0]);
         }
@@ -210,8 +216,15 @@ function VideoPanel({
 
     const createOffer = async (peerId) => {
       try {
+        if (hasLeftCallRef.current) return;
+
         const peer = createPeerConnection(peerId);
+
+        if (!peer) return;
+
         const offer = await peer.createOffer();
+
+        if (hasLeftCallRef.current) return;
 
         await peer.setLocalDescription(offer);
 
@@ -223,7 +236,10 @@ function VideoPanel({
         sendCameraState(peerId);
       } catch (err) {
         console.error("Offer Error:", err);
-        setError("Unable to start video connection.");
+
+        if (!hasLeftCallRef.current) {
+          setError("Unable to start video connection.");
+        }
       }
     };
 
@@ -231,6 +247,8 @@ function VideoPanel({
       const candidates = candidateQueue.get(peerId) || [];
 
       for (const candidate of candidates) {
+        if (hasLeftCallRef.current) return;
+
         await peer.addIceCandidate(
           new RTCIceCandidate(candidate)
         );
@@ -240,7 +258,12 @@ function VideoPanel({
     };
 
     const handleSignal = async (data) => {
-      if (data.requestId !== requestId) return;
+      if (
+        hasLeftCallRef.current ||
+        data.requestId !== requestId
+      ) {
+        return;
+      }
 
       try {
         const { fromSocketId, signal } = data;
@@ -253,11 +276,15 @@ function VideoPanel({
         if (signal.type === "offer") {
           const peer = createPeerConnection(fromSocketId);
 
+          if (!peer) return;
+
           await peer.setRemoteDescription(
             new RTCSessionDescription(signal.sdp)
           );
 
           await addPendingCandidates(peer, fromSocketId);
+
+          if (hasLeftCallRef.current) return;
 
           const answer = await peer.createAnswer();
 
@@ -301,12 +328,20 @@ function VideoPanel({
         }
       } catch (err) {
         console.error("Signal Handling Error:", err);
-        setError("Video connection error occurred.");
+
+        if (!hasLeftCallRef.current) {
+          setError("Video connection error occurred.");
+        }
       }
     };
 
     const handleExistingPeers = (data) => {
-      if (data.requestId !== requestId) return;
+      if (
+        hasLeftCallRef.current ||
+        data.requestId !== requestId
+      ) {
+        return;
+      }
 
       (data.peers || []).forEach((peerId) => {
         createOffer(peerId);
@@ -314,7 +349,12 @@ function VideoPanel({
     };
 
     const handlePeerJoined = (data) => {
-      if (data.requestId !== requestId) return;
+      if (
+        hasLeftCallRef.current ||
+        data.requestId !== requestId
+      ) {
+        return;
+      }
     };
 
     const handlePeerLeft = (data) => {
@@ -334,56 +374,57 @@ function VideoPanel({
     };
 
     const handleVideoError = (data) => {
-      setError(data.message || "Video call error");
+      if (!hasLeftCallRef.current) {
+        setError(data.message || "Video call error");
+      }
     };
 
     const handleConnect = () => {
+      if (hasLeftCallRef.current) return;
+
       videoSocket.emit("video:join", { requestId });
     };
 
     videoSocket.auth = { token };
 
     videoSocket.on("connect", handleConnect);
-    videoSocket.on(
-      "video:existing-peers",
-      handleExistingPeers
-    );
-    videoSocket.on(
-      "video:peer-joined",
-      handlePeerJoined
-    );
+    videoSocket.on("video:existing-peers", handleExistingPeers);
+    videoSocket.on("video:peer-joined", handlePeerJoined);
     videoSocket.on("video:signal", handleSignal);
     videoSocket.on("video:peer-left", handlePeerLeft);
     videoSocket.on("video:error", handleVideoError);
 
-    videoSocket.connect();
+    if (videoSocket.connected) {
+      handleConnect();
+    } else {
+      videoSocket.connect();
+    }
 
     return () => {
       videoSocket.off("connect", handleConnect);
-      videoSocket.off(
-        "video:existing-peers",
-        handleExistingPeers
-      );
-      videoSocket.off(
-        "video:peer-joined",
-        handlePeerJoined
-      );
+      videoSocket.off("video:existing-peers", handleExistingPeers);
+      videoSocket.off("video:peer-joined", handlePeerJoined);
       videoSocket.off("video:signal", handleSignal);
       videoSocket.off("video:peer-left", handlePeerLeft);
       videoSocket.off("video:error", handleVideoError);
 
-      videoSocket.emit("video:leave", { requestId });
-      videoSocket.disconnect();
+      if (!hasLeftCallRef.current) {
+        videoSocket.emit("video:leave", { requestId });
+      }
 
       connections.forEach((peer) => peer.close());
 
       connections.clear();
       candidateQueue.clear();
+
+      videoSocket.disconnect();
     };
-  }, [requestId, localStream, token]);
+  }, [requestId, localStream, token, callLeft]);
 
   // TOGGLE CAMERA
   const toggleCamera = () => {
+    if (hasLeftCallRef.current) return;
+
     const track =
       localStreamRef.current?.getVideoTracks()[0];
 
@@ -408,6 +449,8 @@ function VideoPanel({
 
   // TOGGLE MICROPHONE
   const toggleMic = () => {
+    if (hasLeftCallRef.current) return;
+
     const track =
       localStreamRef.current?.getAudioTracks()[0];
 
@@ -419,8 +462,16 @@ function VideoPanel({
 
   // LEAVE CALL
   const leaveCall = () => {
-    videoSocket.emit("video:leave", { requestId });
+    if (hasLeftCallRef.current) return;
 
+    hasLeftCallRef.current = true;
+
+    // Notify the other participant
+    if (videoSocket.connected) {
+      videoSocket.emit("video:leave", { requestId });
+    }
+
+    // Close all peer connections
     peerConnections.current.forEach((peer) => {
       peer.close();
     });
@@ -428,39 +479,57 @@ function VideoPanel({
     peerConnections.current.clear();
     pendingCandidates.current.clear();
 
+    // Stop local camera and microphone
+    localStreamRef.current?.getTracks().forEach((track) => {
+      track.stop();
+    });
+
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track) => {
+        track.enabled = false;
+      });
+    }
+
+    cameraEnabledRef.current = false;
+
+    setCameraEnabled(false);
+    setMicEnabled(false);
+    setCameraAvailable(false);
+    setMicAvailable(false);
+
     setRemoteStream(null);
     setRemoteCameraEnabled(false);
+
+    setError("");
+    setCallLeft(true);
   };
 
   // LOCAL PARTICIPANT CONTROLS
   const renderControls = () => (
     <div className="video-controls">
 
-      {/* MICROPHONE */}
       <button
         type="button"
         className={`video-control-btn ${
           !micEnabled ? "video-control-disabled" : ""
         }`}
         onClick={toggleMic}
-        disabled={!micAvailable}
+        disabled={!micAvailable || callLeft}
       >
         {micEnabled ? "Mic On" : "Mic Off"}
       </button>
 
-      {/* CAMERA */}
       <button
         type="button"
         className={`video-control-btn ${
           !cameraEnabled ? "video-control-disabled" : ""
         }`}
         onClick={toggleCamera}
-        disabled={!cameraAvailable}
+        disabled={!cameraAvailable || callLeft}
       >
         {cameraEnabled ? "Camera On" : "Camera Off"}
       </button>
 
-      {/* EXISTING MESSAGES BUTTON */}
       <button
         type="button"
         className={`video-control-btn video-messages-btn ${
@@ -473,14 +542,13 @@ function VideoPanel({
         💬 Messages
       </button>
 
-      {/* LEAVE CALL */}
       <button
         type="button"
         className="video-control-btn video-leave-btn"
         onClick={leaveCall}
-        disabled={!localStream}
+        disabled={!localStream || callLeft}
       >
-        Leave Call
+        {callLeft ? "Call Left" : "Leave Call"}
       </button>
 
     </div>
@@ -552,6 +620,12 @@ function VideoPanel({
         </div>
 
       </div>
+
+      {callLeft && (
+        <div className="video-error">
+          You have left the video call.
+        </div>
+      )}
 
       {error && (
         <div className="video-error">
