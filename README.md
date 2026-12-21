@@ -1,1 +1,1 @@
-mentorConnect_Link= entor-connect-tawny-one.vercel.app
+mentorConnect_Link= mentor-connect-tawny-one.vercel.app
